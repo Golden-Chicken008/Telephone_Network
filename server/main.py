@@ -1,4 +1,4 @@
-import uvicorn
+п»їimport uvicorn
 from fastapi import FastAPI, Depends, HTTPException, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from jose import JWTError, jwt
@@ -35,7 +35,7 @@ security = HTTPBearer()
 @app.on_event("startup")
 def startup():
     Base.metadata.create_all(bind=engine)
-    # Создаем админа, если нет
+    # РЎРѕР·РґР°РµРј Р°РґРјРёРЅР°, РµСЃР»Рё РЅРµС‚
     db = next(get_db())
     if not db.query(UserDB).first():
         db.add(UserDB(username="admin", hashed_password=get_password_hash("admin123"), role="admin"))
@@ -60,7 +60,7 @@ def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(securit
 def login(username: str, password: str):
     user = authenticate_user(username, password)
     if not user:
-        raise HTTPException(status_code=401, detail="Неверный логин или пароль")
+        raise HTTPException(status_code=401, detail="РќРµРІРµСЂРЅС‹Р№ Р»РѕРіРёРЅ РёР»Рё РїР°СЂРѕР»СЊ")
     token = create_access_token({"sub": user.username})
     return {"access_token": token, "token_type": "bearer"}
 
@@ -95,7 +95,7 @@ def get_address(
 ):
     obj = repo.get_by_id(address_id)
     if not obj:
-        raise HTTPException(404, "Не найден")
+        raise HTTPException(404, "РќРµ РЅР°Р№РґРµРЅ")
     return obj
 
 
@@ -108,7 +108,7 @@ def update_address(
 ):
     obj = repo.get_by_id(address_id)
     if not obj:
-        raise HTTPException(404, "Не найден")
+        raise HTTPException(404, "РќРµ РЅР°Р№РґРµРЅ")
     for k, v in address.model_dump(exclude_unset=True).items():
         setattr(obj, k, v)
     return repo.update(obj)
@@ -121,7 +121,7 @@ def delete_address(
     _: str = Depends(get_current_user)
 ):
     if not repo.delete(address_id):
-        raise HTTPException(404, "Не найден")
+        raise HTTPException(404, "РќРµ РЅР°Р№РґРµРЅ")
     return {"status": "deleted"}
 
 
@@ -155,7 +155,7 @@ def get_tariff(
 ):
     obj = repo.get_by_id(tariff_id)
     if not obj:
-        raise HTTPException(404, "Не найден")
+        raise HTTPException(404, "РќРµ РЅР°Р№РґРµРЅ")
     return obj
 
 
@@ -168,7 +168,7 @@ def update_tariff(
 ):
     obj = repo.get_by_id(tariff_id)
     if not obj:
-        raise HTTPException(404, "Не найден")
+        raise HTTPException(404, "РќРµ РЅР°Р№РґРµРЅ")
     for k, v in tariff.model_dump(exclude_unset=True).items():
         setattr(obj, k, v)
     return repo.update(obj)
@@ -181,7 +181,7 @@ def delete_tariff(
     _: str = Depends(get_current_user)
 ):
     if not repo.delete(tariff_id):
-        raise HTTPException(404, "Не найден")
+        raise HTTPException(404, "РќРµ РЅР°Р№РґРµРЅ")
     return {"status": "deleted"}
 
 
@@ -213,7 +213,7 @@ def get_tariff_rule(
 ):
     obj = repo.get_by_id(rule_id)
     if not obj:
-        raise HTTPException(404, "Не найден")
+        raise HTTPException(404, "РќРµ РЅР°Р№РґРµРЅ")
     return obj
 
 
@@ -235,7 +235,7 @@ def update_tariff_rule(
 ):
     obj = repo.get_by_id(rule_id)
     if not obj:
-        raise HTTPException(404, "Не найден")
+        raise HTTPException(404, "РќРµ РЅР°Р№РґРµРЅ")
     for k, v in rule.model_dump(exclude_unset=True).items():
         setattr(obj, k, v)
     return repo.update(obj)
@@ -248,7 +248,7 @@ def delete_tariff_rule(
     _: str = Depends(get_current_user)
 ):
     if not repo.delete(rule_id):
-        raise HTTPException(404, "Не найден")
+        raise HTTPException(404, "РќРµ РЅР°Р№РґРµРЅ")
     return {"status": "deleted"}
 
 
@@ -283,7 +283,7 @@ def get_client(
 ):
     obj = repo.get_by_id(client_id)
     if not obj:
-        raise HTTPException(404, "Не найден")
+        raise HTTPException(404, "РќРµ РЅР°Р№РґРµРЅ")
     return obj
 
 
@@ -296,7 +296,7 @@ def update_client(
 ):
     obj = repo.get_by_id(client_id)
     if not obj:
-        raise HTTPException(404, "Не найден")
+        raise HTTPException(404, "РќРµ РЅР°Р№РґРµРЅ")
     for k, v in client.model_dump(exclude_unset=True).items():
         setattr(obj, k, v)
     return repo.update(obj)
@@ -309,7 +309,7 @@ def delete_client(
     _: str = Depends(get_current_user)
 ):
     if not repo.delete(client_id):
-        raise HTTPException(404, "Не найден")
+        raise HTTPException(404, "РќРµ РЅР°Р№РґРµРЅ")
     return {"status": "deleted"}
 
 
@@ -341,7 +341,7 @@ def get_phone_number(
 ):
     obj = repo.get_by_id(number_id)
     if not obj:
-        raise HTTPException(404, "Не найден")
+        raise HTTPException(404, "РќРµ РЅР°Р№РґРµРЅ")
     return obj
 
 
@@ -362,7 +362,7 @@ def find_phone_by_number(
 ):
     obj = repo.find_by_number(phone_number)
     if not obj:
-        raise HTTPException(404, "Не найден")
+        raise HTTPException(404, "РќРµ РЅР°Р№РґРµРЅ")
     return obj
 
 
@@ -375,7 +375,7 @@ def update_phone_number(
 ):
     obj = repo.get_by_id(number_id)
     if not obj:
-        raise HTTPException(404, "Не найден")
+        raise HTTPException(404, "РќРµ РЅР°Р№РґРµРЅ")
     for k, v in phone.model_dump(exclude_unset=True).items():
         setattr(obj, k, v)
     return repo.update(obj)
@@ -388,7 +388,7 @@ def delete_phone_number(
     _: str = Depends(get_current_user)
 ):
     if not repo.delete(number_id):
-        raise HTTPException(404, "Не найден")
+        raise HTTPException(404, "РќРµ РЅР°Р№РґРµРЅ")
     return {"status": "deleted"}
 
 
@@ -420,7 +420,7 @@ def get_call(
 ):
     obj = repo.get_by_id(call_id)
     if not obj:
-        raise HTTPException(404, "Не найден")
+        raise HTTPException(404, "РќРµ РЅР°Р№РґРµРЅ")
     return obj
 
 
@@ -461,7 +461,7 @@ def update_call(
 ):
     obj = repo.get_by_id(call_id)
     if not obj:
-        raise HTTPException(404, "Не найден")
+        raise HTTPException(404, "РќРµ РЅР°Р№РґРµРЅ")
     for k, v in call.model_dump(exclude_unset=True).items():
         setattr(obj, k, v)
     return repo.update(obj)
@@ -474,7 +474,7 @@ def delete_call(
     _: str = Depends(get_current_user)
 ):
     if not repo.delete(call_id):
-        raise HTTPException(404, "Не найден")
+        raise HTTPException(404, "РќРµ РЅР°Р№РґРµРЅ")
     return {"status": "deleted"}
 
 
@@ -506,7 +506,7 @@ def get_transaction(
 ):
     obj = repo.get_by_id(transaction_id)
     if not obj:
-        raise HTTPException(404, "Не найден")
+        raise HTTPException(404, "РќРµ РЅР°Р№РґРµРЅ")
     return obj
 
 
@@ -546,7 +546,7 @@ def update_transaction(
 ):
     obj = repo.get_by_id(transaction_id)
     if not obj:
-        raise HTTPException(404, "Не найден")
+        raise HTTPException(404, "РќРµ РЅР°Р№РґРµРЅ")
     for k, v in transaction.model_dump(exclude_unset=True).items():
         setattr(obj, k, v)
     return repo.update(obj)
@@ -559,10 +559,10 @@ def delete_transaction(
     _: str = Depends(get_current_user)
 ):
     if not repo.delete(transaction_id):
-        raise HTTPException(404, "Не найден")
+        raise HTTPException(404, "РќРµ РЅР°Р№РґРµРЅ")
     return {"status": "deleted"}
 
 
 if __name__ == "__main__":
-    print(f"Запуск сервера. Режим БД: {USE_MODE.value}")
-    uvicorn.run("server.main:app", host="127.0.0.1", port=8000, reload=True)
+    print(f"Р—Р°РїСѓСЃРє СЃРµСЂРІРµСЂР°. Р РµР¶РёРј Р‘Р”: {USE_MODE.value}")
+    uvicorn.run("server.main:app", host="0.0.0.0", port=5368, reload=True)

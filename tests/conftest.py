@@ -1,4 +1,4 @@
-# tests/conftest.py
+п»ї# tests/conftest.py
 import pytest
 from server.database import SessionLocal
 from server.models import (
@@ -9,10 +9,10 @@ from server.models import (
 
 @pytest.fixture(scope="function", autouse=True)
 def clean_database():
-    """Автоматически очищает все таблицы перед каждым тестом."""
+    """РђРІС‚РѕРјР°С‚РёС‡РµСЃРєРё РѕС‡РёС‰Р°РµС‚ РІСЃРµ С‚Р°Р±Р»РёС†С‹ РїРµСЂРµРґ РєР°Р¶РґС‹Рј С‚РµСЃС‚РѕРј."""
     db = SessionLocal()
     try:
-        # Удаляем в правильном порядке (из-за внешних ключей)
+        # РЈРґР°Р»СЏРµРј РІ РїСЂР°РІРёР»СЊРЅРѕРј РїРѕСЂСЏРґРєРµ (РёР·-Р·Р° РІРЅРµС€РЅРёС… РєР»СЋС‡РµР№)
         db.query(Transaction).delete()
         db.query(Call).delete()
         db.query(PhoneNumber).delete()
