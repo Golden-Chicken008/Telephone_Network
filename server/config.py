@@ -1,11 +1,11 @@
-import os
+п»їimport os
 from enum import Enum
 
 class DataMode(Enum):
     ORM = "ORM"
     SQL = "SQL"
 
-# Переключайте здесь режим доступа к БД
+# РџРµСЂРµРєР»СЋС‡Р°Р№С‚Рµ Р·РґРµСЃСЊ СЂРµР¶РёРј РґРѕСЃС‚СѓРїР° Рє Р‘Р”
 USE_MODE = DataMode(os.getenv("DB_MODE", "SQL"))
 
 SECRET_KEY = os.getenv("SECRET_KEY", "dev_secret_key_change_in_prod")

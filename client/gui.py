@@ -1,6 +1,6 @@
 ﻿import tkinter as tk
 from tkinter import ttk, messagebox, simpledialog
-from api_client import APIClient
+from client.api_client import APIClient
 
 
 class TelecomApp:
@@ -528,7 +528,6 @@ class TelecomApp:
     def clear_frame(self):
         for widget in self.root.winfo_children():
             widget.destroy()
-
 
 if __name__ == "__main__":
     root = tk.Tk()

@@ -1,4 +1,4 @@
-# tests/test_repositories.py
+ï»¿# tests/test_repositories.py
 import pytest
 from datetime import datetime, date
 from server.repositories import (
@@ -172,14 +172,14 @@ def sample_address(address_repo):
 
 def test_client_add_and_get(client_repo, sample_address):
     client = Client(
-        full_name="Èâàíîâ È.È.", email="ivanov@mail.ru",
+        full_name="Ğ˜Ğ²Ğ°Ğ½Ğ¾Ğ² Ğ˜.Ğ˜.", email="ivanov@mail.ru",
         created_at=datetime.now(), is_active=True,
         other_contact="+79001234567", address=sample_address.address_id
     )
     added = client_repo.add(client)
     assert added.client_id is not None
     found = client_repo.get_by_id(added.client_id)
-    assert found.full_name == "Èâàíîâ È.È."
+    assert found.full_name == "Ğ˜Ğ²Ğ°Ğ½Ğ¾Ğ² Ğ˜.Ğ˜."
 
 
 def test_client_update(client_repo, sample_address):
@@ -204,11 +204,11 @@ def test_client_delete(client_repo, sample_address):
 
 
 def test_client_filter(client_repo, sample_address):
-    client_repo.add(Client(full_name="Àííà Ñìèğíîâà", email="anna@mail.ru", created_at=datetime.now(), is_active=True, other_contact="", address=sample_address.address_id))
-    client_repo.add(Client(full_name="Áîğèñ Ïåòğîâ", email="boris@mail.ru", created_at=datetime.now(), is_active=True, other_contact="", address=sample_address.address_id))
-    client_repo.add(Client(full_name="Îëüãà Èâàíîâà", email="olga@mail.ru", created_at=datetime.now(), is_active=False, other_contact="", address=sample_address.address_id))
+    client_repo.add(Client(full_name="ĞĞ½Ğ½Ğ° Ğ¡Ğ¼Ğ¸Ñ€Ğ½Ğ¾Ğ²Ğ°", email="anna@mail.ru", created_at=datetime.now(), is_active=True, other_contact="", address=sample_address.address_id))
+    client_repo.add(Client(full_name="Ğ‘Ğ¾Ñ€Ğ¸Ñ ĞŸĞµÑ‚Ñ€Ğ¾Ğ²", email="boris@mail.ru", created_at=datetime.now(), is_active=True, other_contact="", address=sample_address.address_id))
+    client_repo.add(Client(full_name="ĞĞ»ÑŒĞ³Ğ° Ğ˜Ğ²Ğ°Ğ½Ğ¾Ğ²Ğ°", email="olga@mail.ru", created_at=datetime.now(), is_active=False, other_contact="", address=sample_address.address_id))
     
-    res = client_repo.find_filtered(full_name="Àííà")
+    res = client_repo.find_filtered(full_name="ĞĞ½Ğ½Ğ°")
     assert len(res) == 1
     
     res_active = client_repo.find_filtered(is_active=True)

@@ -4,15 +4,17 @@
     <SchemaVersion>2.0</SchemaVersion>
     <ProjectGuid>1cbb1d49-70cf-4696-b135-64f4f923e862</ProjectGuid>
     <ProjectHome>.</ProjectHome>
-    <StartupFile>
-    </StartupFile>
+    <StartupFile>main.py</StartupFile>
     <SearchPath>
     </SearchPath>
-    <WorkingDirectory>.</WorkingDirectory>
+    <WorkingDirectory>
+    </WorkingDirectory>
     <OutputPath>.</OutputPath>
     <Name>Telephone_Network</Name>
     <RootNamespace>Telephone_Network</RootNamespace>
     <InterpreterId>MSBuild|env|$(MSBuildProjectFullPath)</InterpreterId>
+    <TestFramework>Pytest</TestFramework>
+    <IsWindowsApplication>False</IsWindowsApplication>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
     <DebugSymbols>true</DebugSymbols>
@@ -28,10 +30,10 @@
     <Compile Include="server\auth.py" />
     <Compile Include="server\config.py" />
     <Compile Include="server\database.py" />
-    <Compile Include="server\main.py" />
+    <Compile Include="main.py" />
     <Compile Include="server\models.py" />
     <Compile Include="server\repositories.py" />
-    <Compile Include="tests\conftest.py" />
+    <Compile Include="tests\test_conf.py" />
     <Compile Include="tests\test_auth.py" />
     <Compile Include="tests\test_repositories.py" />
   </ItemGroup>

@@ -1,0 +1,20 @@
+[
+  {
+    "Name": "Новый профиль",
+    "Projects": [
+      {
+        "Path": "Telephone_Network.pyproj",
+        "Action": "Start"
+      }
+    ]
+  },
+  {
+    "Name": "Новый профиль (1)",
+    "Projects": [
+      {
+        "Path": "Telephone_Network.pyproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]

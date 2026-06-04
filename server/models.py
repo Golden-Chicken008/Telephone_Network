@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Numeric, Boolean, Date, DateTime, ForeignKey, Text
+п»їfrom sqlalchemy import Column, Integer, String, Numeric, Boolean, Date, DateTime, ForeignKey, Text
 from sqlalchemy.orm import relationship
 from pydantic import BaseModel, ConfigDict
 from datetime import date, datetime
@@ -19,9 +19,9 @@ class Token(BaseModel):
 class TokenData(BaseModel):
     username: Optional[str] = None
 
-#Модели таблиц
+#РњРѕРґРµР»Рё С‚Р°Р±Р»РёС†
 class Address(Base):
-    __tablename__ = "addresses"
+    __tablename__ = "address"
 
     address_id = Column(Integer, primary_key=True, index=True)
     country = Column(String)
@@ -29,7 +29,7 @@ class Address(Base):
     street = Column(String)
     zip_code = Column(String)
 
-    clients = relationship("Client", back_populates="address")
+    clients = relationship("Client", back_populates="address_obj")
 
 
 class Tariff(Base):
@@ -46,7 +46,7 @@ class Tariff(Base):
 
 
 class TariffRule(Base):
-    __tablename__ = "tariff_rules"
+    __tablename__ = "tariffs_rule"
 
     tariff_rule_id = Column(Integer, primary_key=True, index=True)
     cost_per_min = Column(Numeric)
@@ -122,7 +122,7 @@ class Transaction(Base):
     related_call = relationship("Call", back_populates="transactions")
 
 
-# Pydantic схемы для API
+# Pydantic СЃС…РµРјС‹ РґР»СЏ API
 ### Address
 class AddressCreate(BaseModel):
     country: str
@@ -196,7 +196,7 @@ class ClientCreate(BaseModel):
     full_name: str
     email: str
     other_contact: Optional[str] = None
-    address: int  # FK к address_id
+    address: int  # FK Рє address_id
 
 
 class ClientUpdate(BaseModel):
