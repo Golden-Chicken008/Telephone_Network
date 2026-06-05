@@ -31,7 +31,6 @@ class Address(Base):
 
     clients = relationship("Client", back_populates="address_obj")
 
-
 class Tariff(Base):
     __tablename__ = "tariffs"
 
@@ -44,7 +43,6 @@ class Tariff(Base):
 
     tariff_rules = relationship("TariffRule", back_populates="tariff")
 
-
 class TariffRule(Base):
     __tablename__ = "tariffs_rule"
 
@@ -56,7 +54,6 @@ class TariffRule(Base):
 
     tariff = relationship("Tariff", back_populates="tariff_rules")
     phone_numbers = relationship("PhoneNumber", back_populates="tariff_rule")
-
 
 class Client(Base):
     __tablename__ = "clients"
@@ -71,7 +68,6 @@ class Client(Base):
 
     address_obj = relationship("Address", back_populates="clients")
     phone_numbers = relationship("PhoneNumber", back_populates="client")
-
 
 class PhoneNumber(Base):
     __tablename__ = "phone_numbers"
@@ -89,7 +85,6 @@ class PhoneNumber(Base):
     calls_as_callee = relationship("Call", foreign_keys="Call.callee_number_id", back_populates="callee_number")
     transactions = relationship("Transaction", back_populates="phone_number")
 
-
 class Call(Base):
     __tablename__ = "calls"
 
@@ -106,7 +101,6 @@ class Call(Base):
     callee_number = relationship("PhoneNumber", foreign_keys=[callee_number_id], back_populates="calls_as_callee")
     transactions = relationship("Transaction", back_populates="related_call")
 
-
 class Transaction(Base):
     __tablename__ = "transactions"
 
@@ -121,7 +115,6 @@ class Transaction(Base):
     phone_number = relationship("PhoneNumber", back_populates="transactions")
     related_call = relationship("Call", back_populates="transactions")
 
-
 # Pydantic схемы для API
 ### Address
 class AddressCreate(BaseModel):
@@ -130,20 +123,17 @@ class AddressCreate(BaseModel):
     street: str
     zip_code: str
 
-
 class AddressUpdate(BaseModel):
     country: Optional[str] = None
     city: Optional[str] = None
     street: Optional[str] = None
     zip_code: Optional[str] = None
 
-
 class AddressResponse(AddressCreate):
     address_id: int
 
     class Config:
         from_attributes = True
-
 
 ### Tariff
 class TariffCreate(BaseModel):
@@ -153,7 +143,6 @@ class TariffCreate(BaseModel):
     included_minutes: int
     is_active: bool = True
 
-
 class TariffUpdate(BaseModel):
     tariff_name: Optional[str] = None
     description: Optional[str] = None
@@ -161,13 +150,11 @@ class TariffUpdate(BaseModel):
     included_minutes: Optional[int] = None
     is_active: Optional[bool] = None
 
-
 class TariffResponse(TariffCreate):
     tariff_id: int
 
     class Config:
         from_attributes = True
-
 
 ### TariffRule
 class TariffRuleCreate(BaseModel):
@@ -176,20 +163,17 @@ class TariffRuleCreate(BaseModel):
     tariff_id: int
     rule_type: str
 
-
 class TariffRuleUpdate(BaseModel):
     cost_per_min: Optional[float] = None
     currency: Optional[str] = None
     tariff_id: Optional[int] = None
     rule_type: Optional[str] = None
 
-
 class TariffRuleResponse(TariffRuleCreate):
     tariff_rule_id: int
 
     class Config:
         from_attributes = True
-
 
 ### Client
 class ClientCreate(BaseModel):
@@ -198,14 +182,12 @@ class ClientCreate(BaseModel):
     other_contact: Optional[str] = None
     address: int  # FK к address_id
 
-
 class ClientUpdate(BaseModel):
     full_name: Optional[str] = None
     email: Optional[str] = None
     other_contact: Optional[str] = None
     is_active: Optional[bool] = None
     address: Optional[int] = None
-
 
 class ClientResponse(ClientCreate):
     client_id: int
@@ -215,7 +197,6 @@ class ClientResponse(ClientCreate):
     class Config:
         from_attributes = True
 
-
 ### PhoneNumber
 class PhoneNumberCreate(BaseModel):
     client_id: int
@@ -223,13 +204,11 @@ class PhoneNumberCreate(BaseModel):
     phone_number: str
     status: str
 
-
 class PhoneNumberUpdate(BaseModel):
     client_id: Optional[int] = None
     tariff_rule_id: Optional[int] = None
     phone_number: Optional[str] = None
     status: Optional[str] = None
-
 
 class PhoneNumberResponse(PhoneNumberCreate):
     number_id: int
@@ -237,7 +216,6 @@ class PhoneNumberResponse(PhoneNumberCreate):
 
     class Config:
         from_attributes = True
-
 
 ### Call
 class CallCreate(BaseModel):
@@ -249,7 +227,6 @@ class CallCreate(BaseModel):
     end_time: datetime
     call_status: str
 
-
 class CallUpdate(BaseModel):
     caller_number_id: Optional[int] = None
     callee_number_id: Optional[int] = None
@@ -259,13 +236,11 @@ class CallUpdate(BaseModel):
     end_time: Optional[datetime] = None
     call_status: Optional[str] = None
 
-
 class CallResponse(CallCreate):
     call_id: int
 
     class Config:
         from_attributes = True
-
 
 ### Transaction
 class TransactionCreate(BaseModel):
@@ -275,14 +250,12 @@ class TransactionCreate(BaseModel):
     description: Optional[str] = None
     related_call_id: Optional[int] = None
 
-
 class TransactionUpdate(BaseModel):
     phone_number_id: Optional[int] = None
     amount: Optional[float] = None
     transaction_type: Optional[str] = None
     description: Optional[str] = None
     related_call_id: Optional[int] = None
-
 
 class TransactionResponse(TransactionCreate):
     transaction_id: int
