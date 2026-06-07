@@ -35,6 +35,7 @@ security = HTTPBearer()
 @app.on_event("startup")
 def startup():
     Base.metadata.create_all(bind=engine)
+<<<<<<< Updated upstream
     # Создаем админа, если нет
     db = next(get_db())
     if not db.query(UserDB).first():
@@ -42,6 +43,15 @@ def startup():
         db.commit()
     db.close()
 
+=======
+    
+    # Безопасно создаем админа, если его нет (используем контекстный менеджер для закрытия сессии)
+    with SessionLocal() as db:
+        if not db.query(UserDB).first():
+            admin = UserDB(username="admin", hashed_password=get_password_hash("admin123"))
+            db.add(admin)
+            db.commit()
+>>>>>>> Stashed changes
 
 def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)):
     try:
@@ -565,4 +575,8 @@ def delete_transaction(
 
 if __name__ == "__main__":
     print(f"Запуск сервера. Режим БД: {USE_MODE.value}")
+<<<<<<< Updated upstream
     uvicorn.run("server.main:app", host="0.0.0.0", port=5368, reload=True)
+=======
+    uvicorn.run("server.main:app", host="127.0.0.1", port=8000, reload=True)
+>>>>>>> Stashed changes
