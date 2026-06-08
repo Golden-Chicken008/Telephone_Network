@@ -34,16 +34,8 @@ security = HTTPBearer()
 
 @app.on_event("startup")
 def startup():
+    # Создаем таблицы, если их нет
     Base.metadata.create_all(bind=engine)
-<<<<<<< Updated upstream
-    # Создаем админа, если нет
-    db = next(get_db())
-    if not db.query(UserDB).first():
-        db.add(UserDB(username="admin", hashed_password=get_password_hash("admin123"), role="admin"))
-        db.commit()
-    db.close()
-
-=======
     
     # Безопасно создаем админа, если его нет (используем контекстный менеджер для закрытия сессии)
     with SessionLocal() as db:
@@ -51,7 +43,6 @@ def startup():
             admin = UserDB(username="admin", hashed_password=get_password_hash("admin123"))
             db.add(admin)
             db.commit()
->>>>>>> Stashed changes
 
 def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)):
     try:
