@@ -48,6 +48,16 @@ def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(securit
     except JWTError:
         raise HTTPException(status_code=401, detail="Invalid token")
 
+@app.post("/login")
+def login(username: str, password: str):
+    # Проверяем учетные данные пользователя
+    user = authenticate_user(username, password)
+    if not user:
+        raise HTTPException(status_code=401, detail="Неверный логин или пароль")
+    
+    # Создаем JWT-токен
+    access_token = create_access_token(data={"sub": user.username})
+    return {"access_token": access_token, "token_type": "bearer"}
 
 # ==================== DEPENDENCIES (FACTORY WRAPPERS) ====================
 # Эти функции обеспечивают передачу активной сессии БД в Factory Method
@@ -537,4 +547,4 @@ def delete_transaction(
 
 if __name__ == "__main__":
     print(f"Запуск сервера. Режим БД: {USE_MODE.value}")
-    uvicorn.run("server.main:app", host="127.0.0.127", port=8080, reload=True)
+    uvicorn.run("server.main:app", host="127.0.0.1", port=8000, reload=True)
