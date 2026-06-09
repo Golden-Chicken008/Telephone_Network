@@ -1,17 +1,3 @@
-<<<<<<< Updated upstream
-# tests/test_repositories.py
-import pytest
-from datetime import datetime, date
-from server.repositories import (
-    ORMAddressRepository, SQLAddressRepository,
-    ORMTariffRepository, SQLTariffRepository,
-    ORMTariffRuleRepository, SQLTariffRuleRepository,
-    ORMClientRepository, SQLClientRepository,
-    ORMPhoneNumberRepository, SQLPhoneNumberRepository,
-    ORMCallRepository, SQLCallRepository,
-    ORMTransactionRepository, SQLTransactionRepository
-)
-=======
 ï»¿import pytest
 from datetime import datetime, timedelta
 from sqlalchemy import create_engine, MetaData
@@ -19,7 +5,6 @@ from sqlalchemy.orm import sessionmaker
 
 # Ð˜Ð¼Ð¿Ð¾Ñ€Ñ‚Ñ‹ Ð¸Ð· Ð²Ð°ÑˆÐµÐ³Ð¾ Ñ„Ð°Ð¹Ð»Ð° Ð¸ Ð¿Ñ€ÐµÐ´Ð¿Ð¾Ð»Ð°Ð³Ð°ÐµÐ¼Ñ‹Ðµ Ð¸Ð¼Ð¿Ð¾Ñ€Ñ‚Ñ‹ Ð¼Ð¾Ð´ÐµÐ»ÐµÐ¹
 # Ð£Ð±ÐµÐ´Ð¸Ñ‚ÐµÑÑŒ, Ñ‡Ñ‚Ð¾ Base ÑÐºÑÐ¿Ð¾Ñ€Ñ‚Ð¸Ñ€ÑƒÐµÑ‚ÑÑ Ð¸Ð· server.models, Ð¸Ð»Ð¸ Ð¸ÑÐ¿Ð¾Ð»ÑŒÐ·ÑƒÐ¹Ñ‚Ðµ metadata Ð²Ð°ÑˆÐ¸Ñ… Ð¼Ð¾Ð´ÐµÐ»ÐµÐ¹
->>>>>>> Stashed changes
 from server.models import (
     Address, Tariff, TariffRule, Client, 
     PhoneNumber, Call, Transaction
@@ -208,68 +193,12 @@ def test_tariff_rule_find_by_tariff(db_session):
     rules = rule_repo.find_by_tariff(tariff.tariff_id)
     assert len(rules) == 2
 
-<<<<<<< Updated upstream
-
-# ==================== CLIENT REPOSITORY ====================
-
-@pytest.fixture(params=[ORMClientRepository, SQLClientRepository])
-def client_repo(request):
-    return request.param()
-
-
-@pytest.fixture
-def sample_address(address_repo):
-    return address_repo.add(Address(country="Russia", city="Moscow", street="Main", zip_code="101000"))
-
-
-def test_client_add_and_get(client_repo, sample_address):
-    client = Client(
-        full_name="Èâàíîâ È.È.", email="ivanov@mail.ru",
-        created_at=datetime.now(), is_active=True,
-        other_contact="+79001234567", address=sample_address.address_id
-    )
-    added = client_repo.add(client)
-    assert added.client_id is not None
-    found = client_repo.get_by_id(added.client_id)
-    assert found.full_name == "Èâàíîâ È.È."
-
-
-def test_client_update(client_repo, sample_address):
-    client = client_repo.add(Client(
-        full_name="Test", email="test@mail.ru",
-        created_at=datetime.now(), is_active=True,
-        other_contact="", address=sample_address.address_id
-    ))
-    client.full_name = "Updated Name"
-    client_repo.update(client)
-    assert client_repo.get_by_id(client.client_id).full_name == "Updated Name"
-
-
-def test_client_delete(client_repo, sample_address):
-    client = client_repo.add(Client(
-        full_name="Del", email="del@mail.ru",
-        created_at=datetime.now(), is_active=False,
-        other_contact="", address=sample_address.address_id
-    ))
-    assert client_repo.delete(client.client_id) is True
-    assert client_repo.get_by_id(client.client_id) is None
-
-
-def test_client_filter(client_repo, sample_address):
-    client_repo.add(Client(full_name="Àííà Ñìèðíîâà", email="anna@mail.ru", created_at=datetime.now(), is_active=True, other_contact="", address=sample_address.address_id))
-    client_repo.add(Client(full_name="Áîðèñ Ïåòðîâ", email="boris@mail.ru", created_at=datetime.now(), is_active=True, other_contact="", address=sample_address.address_id))
-    client_repo.add(Client(full_name="Îëüãà Èâàíîâà", email="olga@mail.ru", created_at=datetime.now(), is_active=False, other_contact="", address=sample_address.address_id))
-    
-    res = client_repo.find_filtered(full_name="Àííà")
-    assert len(res) == 1
-=======
 def test_tariff_rule_sql_crud(db_session):
     tariff_repo = TariffSQLRepository(db_session)
     rule_repo = TariffRuleSQLRepository(db_session)
     
     tariff = tariff_repo.add(create_test_tariff())
     rule = create_test_tariff_rule(tariff.tariff_id)
->>>>>>> Stashed changes
     
     added = rule_repo.add(rule)
     assert rule_repo.get_by_id(added.tariff_rule_id).currency == "RUB"

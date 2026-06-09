@@ -1,4 +1,4 @@
-# tests/test_auth.py
+﻿# tests/test_auth.py
 from server.auth import get_password_hash, verify_password, create_access_token
 from jose import jwt
 from server.config import SECRET_KEY, ALGORITHM
