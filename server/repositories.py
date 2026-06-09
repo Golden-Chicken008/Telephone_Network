@@ -150,6 +150,10 @@ class TariffRepository(IRepository[Tariff]):
             query = query.filter(Tariff.is_active == is_active)
         return query.all()
 
+class TariffRuleRepository(IRepository[TariffRule]):
+    def __init__(self, session: Session):
+        self.session = session
+        self.model = TariffRule
 
 class TariffRuleRepository(IRepository[TariffRule]):
     def __init__(self, session: Session):

@@ -1,0 +1,22 @@
+1 Терминал:
+D:
+cd .\Downloads\Telephone_Network
+py -m venv venv
+cd .\venv\scripts
+activate.bat
+cd ..\..
+***
+pip install -r requirements.txt
+***
+uvicorn server.main:app --reload
+
+2 Терминал:
+D:
+cd .\Downloads\Telephone_Network
+py -m venv venv
+cd .\venv\scripts
+activate.bat
+cd ..\..
+python -m client.gui
+
+pytest tests/ -v
