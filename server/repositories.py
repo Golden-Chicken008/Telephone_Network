@@ -2,7 +2,7 @@
 from typing import Generic, TypeVar, List, Optional, Dict, Any
 from datetime import datetime
 from sqlalchemy.orm import Session
-from sqlalchemy import text
+from sqlalchemy import text, inspect
 
 from server.database import SessionLocal
 from server.models import Address, Tariff, TariffRule, Client, PhoneNumber, Call, Transaction
@@ -34,6 +34,41 @@ class IRepository(ABC, Generic[T]):
         pass
 
 
+# ==================== HELPER FOR UPDATE ====================
+
+def _update_entity(session: Session, db_entity: T, entity: T) -> T:
+    """
+    Хелпер для корректного обновления сущности.
+    Игнорирует значения None и приватные поля.
+    """
+    if entity is db_entity:
+        state = inspect(entity)
+        
+        # Откатываем значения mapped-колонок, которые были изменены на None
+        for attr_name in state.mapper.column_attrs.keys():
+            hist = state.attrs[attr_name].history
+            if hist.has_changes():
+                if hist.added and len(hist.added) > 0 and hist.added[0] is None:
+                    if hist.deleted and len(hist.deleted) > 0:
+                        setattr(entity, attr_name, hist.deleted[0])
+        
+        # Удаляем приватные атрибуты из словаря объекта
+        for key in list(entity.__dict__.keys()):
+            if key.startswith('_') and key != '_sa_instance_state':
+                entity.__dict__.pop(key, None)
+                
+        session.commit()
+        session.refresh(entity)
+        return entity
+    else:
+        for field, value in entity.__dict__.items():
+            if not field.startswith('_') and value is not None:
+                setattr(db_entity, field, value)
+        session.commit()
+        session.refresh(db_entity)
+        return db_entity
+
+
 # ==================== ORM REPOSITORIES ====================
 
 class AddressRepository(IRepository[Address]):
@@ -42,7 +77,7 @@ class AddressRepository(IRepository[Address]):
         self.model = Address
 
     def get_by_id(self, id: int) -> Optional[Address]:
-        return self.session.query(Address).filter(Address.address_id == id).first()
+        return self.session.get(Address, id)  # ИСПРАВЛЕНО
 
     def get_all(self) -> List[Address]:
         return self.session.query(Address).all()
@@ -56,11 +91,7 @@ class AddressRepository(IRepository[Address]):
     def update(self, entity: Address) -> Address:
         db_entity = self.get_by_id(entity.address_id)
         if db_entity:
-            for field, value in entity.__dict__.items():
-                if not field.startswith('_') and value is not None:
-                    setattr(db_entity, field, value)
-            self.session.commit()
-            self.session.refresh(db_entity)
+            return _update_entity(self.session, db_entity, entity)
         return db_entity
 
     def delete(self, id: int) -> bool:
@@ -86,7 +117,7 @@ class TariffRepository(IRepository[Tariff]):
         self.model = Tariff
 
     def get_by_id(self, id: int) -> Optional[Tariff]:
-        return self.session.query(Tariff).filter(Tariff.tariff_id == id).first()
+        return self.session.get(Tariff, id)  # ИСПРАВЛЕНО
 
     def get_all(self) -> List[Tariff]:
         return self.session.query(Tariff).all()
@@ -100,11 +131,7 @@ class TariffRepository(IRepository[Tariff]):
     def update(self, entity: Tariff) -> Tariff:
         db_entity = self.get_by_id(entity.tariff_id)
         if db_entity:
-            for field, value in entity.__dict__.items():
-                if not field.startswith('_') and value is not None:
-                    setattr(db_entity, field, value)
-            self.session.commit()
-            self.session.refresh(db_entity)
+            return _update_entity(self.session, db_entity, entity)
         return db_entity
 
     def delete(self, id: int) -> bool:
@@ -130,7 +157,7 @@ class TariffRuleRepository(IRepository[TariffRule]):
         self.model = TariffRule
 
     def get_by_id(self, id: int) -> Optional[TariffRule]:
-        return self.session.query(TariffRule).filter(TariffRule.tariff_rule_id == id).first()
+        return self.session.get(TariffRule, id)  # ИСПРАВЛЕНО
 
     def get_all(self) -> List[TariffRule]:
         return self.session.query(TariffRule).all()
@@ -144,11 +171,7 @@ class TariffRuleRepository(IRepository[TariffRule]):
     def update(self, entity: TariffRule) -> TariffRule:
         db_entity = self.get_by_id(entity.tariff_rule_id)
         if db_entity:
-            for field, value in entity.__dict__.items():
-                if not field.startswith('_') and value is not None:
-                    setattr(db_entity, field, value)
-            self.session.commit()
-            self.session.refresh(db_entity)
+            return _update_entity(self.session, db_entity, entity)
         return db_entity
 
     def delete(self, id: int) -> bool:
@@ -169,7 +192,7 @@ class ClientRepository(IRepository[Client]):
         self.model = Client
 
     def get_by_id(self, id: int) -> Optional[Client]:
-        return self.session.query(Client).filter(Client.client_id == id).first()
+        return self.session.get(Client, id)  # ИСПРАВЛЕНО
 
     def get_all(self) -> List[Client]:
         return self.session.query(Client).all()
@@ -185,11 +208,7 @@ class ClientRepository(IRepository[Client]):
     def update(self, entity: Client) -> Client:
         db_entity = self.get_by_id(entity.client_id)
         if db_entity:
-            for field, value in entity.__dict__.items():
-                if not field.startswith('_') and value is not None:
-                    setattr(db_entity, field, value)
-            self.session.commit()
-            self.session.refresh(db_entity)
+            return _update_entity(self.session, db_entity, entity)
         return db_entity
 
     def delete(self, id: int) -> bool:
@@ -217,7 +236,7 @@ class PhoneNumberRepository(IRepository[PhoneNumber]):
         self.model = PhoneNumber
 
     def get_by_id(self, id: int) -> Optional[PhoneNumber]:
-        return self.session.query(PhoneNumber).filter(PhoneNumber.number_id == id).first()
+        return self.session.get(PhoneNumber, id)  # ИСПРАВЛЕНО
 
     def get_all(self) -> List[PhoneNumber]:
         return self.session.query(PhoneNumber).all()
@@ -233,11 +252,7 @@ class PhoneNumberRepository(IRepository[PhoneNumber]):
     def update(self, entity: PhoneNumber) -> PhoneNumber:
         db_entity = self.get_by_id(entity.number_id)
         if db_entity:
-            for field, value in entity.__dict__.items():
-                if not field.startswith('_') and value is not None:
-                    setattr(db_entity, field, value)
-            self.session.commit()
-            self.session.refresh(db_entity)
+            return _update_entity(self.session, db_entity, entity)
         return db_entity
 
     def delete(self, id: int) -> bool:
@@ -261,7 +276,7 @@ class CallRepository(IRepository[Call]):
         self.model = Call
 
     def get_by_id(self, id: int) -> Optional[Call]:
-        return self.session.query(Call).filter(Call.call_id == id).first()
+        return self.session.get(Call, id)  # ИСПРАВЛЕНО
 
     def get_all(self) -> List[Call]:
         return self.session.query(Call).all()
@@ -275,11 +290,7 @@ class CallRepository(IRepository[Call]):
     def update(self, entity: Call) -> Call:
         db_entity = self.get_by_id(entity.call_id)
         if db_entity:
-            for field, value in entity.__dict__.items():
-                if not field.startswith('_') and value is not None:
-                    setattr(db_entity, field, value)
-            self.session.commit()
-            self.session.refresh(db_entity)
+            return _update_entity(self.session, db_entity, entity)
         return db_entity
 
     def delete(self, id: int) -> bool:
@@ -309,7 +320,7 @@ class TransactionRepository(IRepository[Transaction]):
         self.model = Transaction
 
     def get_by_id(self, id: int) -> Optional[Transaction]:
-        return self.session.query(Transaction).filter(Transaction.transaction_id == id).first()
+        return self.session.get(Transaction, id)  # ИСПРАВЛЕНО
 
     def get_all(self) -> List[Transaction]:
         return self.session.query(Transaction).all()
@@ -325,11 +336,7 @@ class TransactionRepository(IRepository[Transaction]):
     def update(self, entity: Transaction) -> Transaction:
         db_entity = self.get_by_id(entity.transaction_id)
         if db_entity:
-            for field, value in entity.__dict__.items():
-                if not field.startswith('_') and value is not None:
-                    setattr(db_entity, field, value)
-            self.session.commit()
-            self.session.refresh(db_entity)
+            return _update_entity(self.session, db_entity, entity)
         return db_entity
 
     def delete(self, id: int) -> bool:
@@ -351,7 +358,6 @@ class TransactionRepository(IRepository[Transaction]):
 
 
 # ==================== RAW SQL REPOSITORIES ====================
-# Реализации для режима DataMode.SQL с использованием text()
 
 class AddressSQLRepository(IRepository[Address]):
     def __init__(self, session: Session):
@@ -405,11 +411,6 @@ class TariffSQLRepository(IRepository[Tariff]):
     def __init__(self, session: Session):
         self.session = session
 
-    def get_by_id(self, id: int) -> Optional[Tariff]:
-        result = self.session.execute(text("SELECT * FROM tariffs WHERE tariff_id = :id"), {"id": id})
-        return Tariff(**result.fetchone()._mapping) if (row := result.fetchone()) else None # Примечание: упростим ниже
-        
-    # Для краткости и избежания дублирования fetchone, используем стандартный паттерн:
     def get_by_id(self, id: int) -> Optional[Tariff]:
         result = self.session.execute(text("SELECT * FROM tariffs WHERE tariff_id = :id"), {"id": id})
         row = result.fetchone()
@@ -508,10 +509,12 @@ class ClientSQLRepository(IRepository[Client]):
         return [Client(**r._mapping) for r in result.fetchall()]
 
     def add(self, entity: Client) -> Client:
+        if not entity.created_at:
+            entity.created_at = datetime.now()
         self.session.execute(text("""
             INSERT INTO clients (full_name, email, created_at, is_active, other_contact, address)
             VALUES (:full_name, :email, :created_at, :is_active, :other_contact, :address)
-        """), {"full_name": entity.full_name, "email": entity.email, "created_at": entity.created_at or datetime.now(), 
+        """), {"full_name": entity.full_name, "email": entity.email, "created_at": entity.created_at, 
                "is_active": entity.is_active, "other_contact": entity.other_contact, "address": entity.address})
         entity.client_id = self.session.execute(text("SELECT last_insert_rowid()")).scalar()
         self.session.commit()
@@ -556,11 +559,13 @@ class PhoneNumberSQLRepository(IRepository[PhoneNumber]):
         return [PhoneNumber(**r._mapping) for r in result.fetchall()]
 
     def add(self, entity: PhoneNumber) -> PhoneNumber:
+        if not entity.created_at:
+            entity.created_at = datetime.now()
         self.session.execute(text("""
             INSERT INTO phone_numbers (client_id, tariff_rule_id, phone_number, status, created_at)
             VALUES (:client_id, :tariff_rule_id, :phone_number, :status, :created_at)
         """), {"client_id": entity.client_id, "tariff_rule_id": entity.tariff_rule_id, "phone_number": entity.phone_number, 
-               "status": entity.status, "created_at": entity.created_at or datetime.now()})
+               "status": entity.status, "created_at": entity.created_at})
         entity.number_id = self.session.execute(text("SELECT last_insert_rowid()")).scalar()
         self.session.commit()
         return entity
@@ -654,11 +659,13 @@ class TransactionSQLRepository(IRepository[Transaction]):
         return [Transaction(**r._mapping) for r in result.fetchall()]
 
     def add(self, entity: Transaction) -> Transaction:
+        if not entity.created_at:
+            entity.created_at = datetime.now()
         self.session.execute(text("""
             INSERT INTO transactions (phone_number_id, amount, transaction_type, description, created_at, related_call_id)
             VALUES (:phone_number_id, :amount, :transaction_type, :description, :created_at, :related_call_id)
         """), {"phone_number_id": entity.phone_number_id, "amount": entity.amount, "transaction_type": entity.transaction_type, 
-               "description": entity.description, "created_at": entity.created_at or datetime.now(), "related_call_id": entity.related_call_id})
+               "description": entity.description, "created_at": entity.created_at, "related_call_id": entity.related_call_id})
         entity.transaction_id = self.session.execute(text("SELECT last_insert_rowid()")).scalar()
         self.session.commit()
         return entity
@@ -700,47 +707,46 @@ class RepositoryFactory:
     
     @staticmethod
     def get_address_repository(session: Session) -> IRepository[Address]:
-        if USE_MODE == DataMode.ORM:
+        if USE_MODE == "ORM" or USE_MODE == DataMode.ORM:
             return AddressRepository(session)
         return AddressSQLRepository(session)
 
     @staticmethod
     def get_tariff_repository(session: Session) -> IRepository[Tariff]:
-        if USE_MODE == DataMode.ORM:
+        if USE_MODE == "ORM" or USE_MODE == DataMode.ORM:
             return TariffRepository(session)
         return TariffSQLRepository(session)
 
     @staticmethod
     def get_tariff_rule_repository(session: Session) -> IRepository[TariffRule]:
-        if USE_MODE == DataMode.ORM:
+        if USE_MODE == "ORM" or USE_MODE == DataMode.ORM:
             return TariffRuleRepository(session)
         return TariffRuleSQLRepository(session)
 
     @staticmethod
     def get_client_repository(session: Session) -> IRepository[Client]:
-        if USE_MODE == DataMode.ORM:
+        if USE_MODE == "ORM" or USE_MODE == DataMode.ORM:
             return ClientRepository(session)
         return ClientSQLRepository(session)
 
     @staticmethod
     def get_phone_number_repository(session: Session) -> IRepository[PhoneNumber]:
-        if USE_MODE == DataMode.ORM:
+        if USE_MODE == "ORM" or USE_MODE == DataMode.ORM:
             return PhoneNumberRepository(session)
         return PhoneNumberSQLRepository(session)
 
     @staticmethod
     def get_call_repository(session: Session) -> IRepository[Call]:
-        if USE_MODE == DataMode.ORM:
+        if USE_MODE == "ORM" or USE_MODE == DataMode.ORM:
             return CallRepository(session)
         return CallSQLRepository(session)
 
     @staticmethod
     def get_transaction_repository(session: Session) -> IRepository[Transaction]:
-        if USE_MODE == DataMode.ORM:
+        if USE_MODE == "ORM" or USE_MODE == DataMode.ORM:
             return TransactionRepository(session)
         return TransactionSQLRepository(session)
 
-    # Универсальный метод получения по строковому имени (как в примере-аналоге)
     @staticmethod
     def get_repository(repo_type: str, session: Session) -> IRepository[Any]:
         repositories = {

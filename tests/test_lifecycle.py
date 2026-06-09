@@ -1,8 +1,7 @@
-# tests/test_e2e_lifecycle.py
-import pytest
+﻿import pytest
 from datetime import datetime, timedelta
 from server.models import (
-    Address, Tariff, TariffRule, Client, 
+    Address, Tariff, TariffRule, Client,
     PhoneNumber, Call, Transaction
 )
 from server.repositories import (
@@ -12,25 +11,41 @@ from server.repositories import (
 from server.auth import get_password_hash, create_access_token
 from jose import jwt
 from server.config import SECRET_KEY, ALGORITHM
+from server.database import SessionLocal, Base, engine
+
+# Добавляем фикстуру db_session, если её нет в conftest.py
+@pytest.fixture(scope="function")
+def db_session():
+    Base.metadata.create_all(bind=engine)
+    session = SessionLocal()
+    try:
+        yield session
+    finally:
+        session.rollback()
+        session.close()
+        # Очистка таблиц для изоляции тестов
+        with engine.connect() as conn:
+            for table in reversed(Base.metadata.sorted_tables):
+                conn.execute(table.delete())
+            conn.commit()
+
 
 class TestFullClientLifecycle:
     """
-    Сквозной тест, проверяющий взаимодействие всех репозиториев 
-    в рамках одного бизнес-сценария: 
-    Тариф -> Адрес -> Клиент -> Номер -> Звонк -> Транзакция (биллинг).
+    Сквозной тест, проверяющий взаимодействие всех репозиториев
+    в рамках одного бизнес-сценария.
     """
-
     @pytest.fixture(autouse=True)
-    def setup_repositories(self):
-        # Для сквозного теста используем ORM-репозитории (или SQL, в зависимости от настройки тестового окружения)
-        # В реальном проекте здесь должна быть инициализация тестовой БД (например, SQLite in-memory)
-        self.address_repo = AddressRepository()
-        self.tariff_repo = TariffRepository()
-        self.tariff_rule_repo = TariffRuleRepository()
-        self.client_repo = ClientRepository()
-        self.phone_repo = PhoneNumberRepository()
-        self.call_repo = CallRepository()
-        self.transaction_repo = TransactionRepository()
+    def setup_repositories(self, db_session):
+        # Для сквозного теста используем ORM-репозитории 
+        # db_session автоматически предоставляет настроенную сессию тестовой БД
+        self.address_repo = AddressRepository(db_session)
+        self.tariff_repo = TariffRepository(db_session)
+        self.tariff_rule_repo = TariffRuleRepository(db_session)
+        self.client_repo = ClientRepository(db_session)
+        self.phone_repo = PhoneNumberRepository(db_session)
+        self.call_repo = CallRepository(db_session)
+        self.transaction_repo = TransactionRepository(db_session)
 
     def test_full_lifecycle_from_onboarding_to_billing(self):
         # ==========================================================
@@ -116,7 +131,9 @@ class TestFullClientLifecycle:
         # ==========================================================
         # Расчет стоимости: 10 минут * 3.5 руб/мин = 35.0 руб
         call_duration_minutes = (end_time - start_time).total_seconds() / 60
-        expected_charge = call_duration_minutes * added_rule.cost_per_min
+        
+        # ИСПРАВЛЕНИЕ: Явное приведение Decimal к float для корректного умножения
+        expected_charge = call_duration_minutes * float(added_rule.cost_per_min)
 
         transaction = Transaction(
             phone_number_id=added_phone.number_id,
@@ -131,7 +148,7 @@ class TestFullClientLifecycle:
         # ==========================================================
         # ЭТАП 6: Сквозная проверка целостности данных (Assertions)
         # ==========================================================
-        
+         
         # 1. Проверяем, что номер телефона корректно ссылается на клиента и тариф
         found_phone = self.phone_repo.get_by_id(added_phone.number_id)
         assert found_phone.client_id == added_client.client_id
@@ -148,7 +165,8 @@ class TestFullClientLifecycle:
         assert len(found_transactions) == 1
         
         found_trans = found_transactions[0]
-        assert found_trans.amount == 35.0
+        # ИСПРАВЛЕНИЕ: Приведение к float для безопасного сравнения с float-литералом
+        assert float(found_trans.amount) == 35.0
         assert found_trans.transaction_type == "charge"
         assert str(added_call.call_id) in found_trans.description # Связь описания с ID звонка
 
